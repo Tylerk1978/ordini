@@ -44,7 +44,9 @@ h1,.cl-name{font-family:"Inter Tight",Inter,sans-serif}
 header h1{font-size:clamp(30px,6vw,44px);line-height:1.05;margin:0}
 header p{margin:4px 0 0;color:var(--mute);font-size:14px}
 .bar{position:sticky;top:0;padding-top:max(10px,env(safe-area-inset-top))!important;z-index:5;background:var(--bg);padding:10px 0 8px;border-bottom:1px solid var(--line)}
-.reset-row{display:flex;justify-content:flex-end;margin-bottom:8px}
+.reset-row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+.hl{display:flex;align-items:center;gap:8px;min-height:40px;font:500 14px Inter,sans-serif;color:var(--ink);cursor:pointer;user-select:none}
+.hl input{width:20px;height:20px;accent-color:var(--red);margin:0}
 .reset{min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--red);background:var(--card);color:var(--red);font:600 14px Inter,sans-serif;cursor:pointer}
 .reset:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 .search{width:100%;font:16px Inter,sans-serif;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:46px}
@@ -353,14 +355,14 @@ footer{font-size:13px;color:var(--mute);margin-top:24px}
 
 
     <div class="msg" id="msg" role="status"></div>
-    <div class="ver" id="ver">Versione 7.6 · 25/11/2026 · by Massimo Merigo</div>
+    <div class="ver" id="ver">Versione 7.7 · 02/12/2026 · by Massimo Merigo</div>
   </div>
 </section>
 
 <section id="v-ordini" class="view" hidden>
   <div class="vhead"><button class="back" type="button">‹ Home</button><h2>Ordini aperti</h2></div>
   <div class="bar">
-    <div class="reset-row"><button class="reset" id="reset" type="button">↺ Azzera ricerca</button></div>
+    <div class="reset-row"><label class="hl"><input type="checkbox" id="hideLate"> Nascondi in ritardo</label><button class="reset" id="reset" type="button">↺ Azzera ricerca</button></div>
     <input id="q" class="search" type="search" placeholder="Cerca cliente, codice, descrizione, n. ordine" autocomplete="off" aria-label="Cerca negli ordini">
     <div class="chips" role="group" aria-label="Filtri">
       <button class="chip" data-f="all" aria-pressed="true">Tutti</button>
@@ -513,11 +515,12 @@ $('fsReset').addEventListener('click',()=>{fsV=100;applyFs()});
 applyFs();
 
 /* ================= ORDINI ================= */
-let D=[],filt='all',view='dat',selCli=null,query='',openCli=new Set(),limit=150;
-try{const s=JSON.parse(localStorage.getItem('ordini-vista')||'{}');if(['all','late','conf','cl'].includes(s.filt))filt=s.filt}catch(e){}
-const saveV=()=>{try{localStorage.setItem('ordini-vista',JSON.stringify({filt}))}catch(e){}};
+let D=[],hideLate=false,filt='all',view='dat',selCli=null,query='',openCli=new Set(),limit=150;
+try{const s=JSON.parse(localStorage.getItem('ordini-vista')||'{}');if(['all','late','conf','cl'].includes(s.filt))filt=s.filt;hideLate=!!s.hideLate}catch(e){}
+const saveV=()=>{try{localStorage.setItem('ordini-vista',JSON.stringify({filt,hideLate}))}catch(e){}};
 const pass=r=>{
   if(filt==='late'&&!r.late)return false;
+  if(hideLate&&r.late&&filt!=='late')return false;
   if(filt==='nw'&&!(r.ref&&r.ref>=nwA&&r.ref<=nwB))return false;
   if(filt==='y26'&&!(r.ac<=2026))return false;
   if(filt==='y27'&&!(r.ac>=2027))return false;
@@ -693,6 +696,7 @@ function renderOrd(){
     $('out').innerHTML=`<div class="list">${h}</div>`}}
 const syncOrd=()=>{limit=150;saveV();renderOrd()};
 document.querySelector('.chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b){filt=b.dataset.f;syncOrd()}});
+$('hideLate').checked=hideLate;$('hideLate').addEventListener('change',e=>{hideLate=e.target.checked;syncOrd()});
 function openPicker(){
   const all=[...new Set(D.map(r=>r.c))].sort((a,b)=>a.localeCompare(b,'it'));
   const cnt=c=>D.filter(r=>r.c===c&&pass(r)).length;
@@ -981,7 +985,7 @@ function exOrdini(R){
   if(hi<0)throw new Error('Nel foglio Ordini non trovo le intestazioni (Cliente, Codice prodotto…).');
   const H=R[hi].map(norm);const ix=n=>H.indexOf(n);
   const C={c:ix('cliente'),t:ix('tipo ordine'),o:ix('n. ordine cliente'),a:ix('anno'),coc:ix('coc'),rg:ix('riga'),k:ix('codice prodotto'),x:ix('descrizione prodotto'),
-    n:ix('n.'),p:ix('€ cad'),tot:ix('€ tot'),dp:ix('data consegna (promessa)'),q:ix('?'),da:ix('consegna da'),dx:ix('consegna a'),ds:ix('data spedizione (concordata)'),
+    n:ix('n.'),p:ix('€ cad'),tot:ix('€ tot'),dp:ix('data consegna (promessa)'),q:(()=>{const i=ix('?');return i>=0?i:H.findIndex(h=>/^da ?conf/.test(h))})(),da:ix('consegna da'),dx:ix('consegna a'),ds:ix('data spedizione (concordata)'),
     ck:ix('check'),cig:ix('cig'),no:ix('note'),ac:ix('anno consegna')};
   const g=(a,k)=>C[k]<0?null:a[C[k]];const out=[];
   for(const a of R.slice(hi+1)){if(!a||!S(g(a,'c')))continue;
