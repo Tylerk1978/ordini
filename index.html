@@ -355,7 +355,7 @@ footer{font-size:13px;color:var(--mute);margin-top:24px}
 
 
     <div class="msg" id="msg" role="status"></div>
-    <div class="ver" id="ver">Versione 7.7 · 02/12/2026 · by Massimo Merigo</div>
+    <div class="ver" id="ver">Versione 7.8 · 04/12/2026 · by Massimo Merigo</div>
   </div>
 </section>
 
@@ -1045,7 +1045,7 @@ for(const inp of document.querySelectorAll('.fileIn'))inp.addEventListener('chan
   $('msg').className='msg';$('msg').textContent='';
   try{
     const sheet=await openBook(f);
-    const RO=await sheet('ordini');if(!RO)throw new Error('Nel file non trovo il foglio "Ordini".');
+    const RO=(await sheet('ordini'))||(await sheet('ordini aperti'));if(!RO)throw new Error('Nel file non trovo il foglio "Ordini".');
     const ordini=exOrdini(RO);
     const consegne=exConsegne(await sheet('consegne'));
     const vendite=exVendite(await sheet('vendite'));

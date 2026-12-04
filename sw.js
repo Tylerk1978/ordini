@@ -2,7 +2,7 @@
 // Il codice dell'app sta in cache per l'uso offline; i dati degli ordini restano solo sul telefono.
 // Le pagine si scaricano sempre prima dalla rete (così gli aggiornamenti arrivano subito)
 // e solo se manca la connessione si usa la copia in cache.
-const CACHE = 'ordini-FM-7.7';
+const CACHE = 'ordini-FM-7.8';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'pdf.min.mjs', 'pdf.worker.min.mjs', 'openjpeg.wasm', 'jbig2.wasm', 'qcms_bg.wasm'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE)
