@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Gestione Ordini FM · versione 7.6 · 24/11/2026 -->
+<!-- Gestione Ordini FM · versione 7.9 · 23/12/2026 -->
 <html lang="it">
 <head>
 <meta charset="utf-8">
@@ -355,7 +355,7 @@ footer{font-size:13px;color:var(--mute);margin-top:24px}
 
 
     <div class="msg" id="msg" role="status"></div>
-    <div class="ver" id="ver">Versione 7.8 · 04/12/2026 · by Massimo Merigo</div>
+    <div class="ver" id="ver">Versione 7.9 · 23/12/2026 · by Massimo Merigo</div>
   </div>
 </section>
 
@@ -363,7 +363,7 @@ footer{font-size:13px;color:var(--mute);margin-top:24px}
   <div class="vhead"><button class="back" type="button">‹ Home</button><h2>Ordini aperti</h2></div>
   <div class="bar">
     <div class="reset-row"><label class="hl"><input type="checkbox" id="hideLate"> Nascondi in ritardo</label><button class="reset" id="reset" type="button">↺ Azzera ricerca</button></div>
-    <input id="q" class="search" type="search" placeholder="Cerca cliente, codice, descrizione, n. ordine" autocomplete="off" aria-label="Cerca negli ordini">
+    <input id="q" class="search" type="search" placeholder="Cerca cliente, codice, descrizione, n. ordine, COC" autocomplete="off" aria-label="Cerca negli ordini">
     <div class="chips" role="group" aria-label="Filtri">
       <button class="chip" data-f="all" aria-pressed="true">Tutti</button>
       <button class="chip" data-f="late" aria-pressed="false">In ritardo</button>
@@ -919,7 +919,7 @@ function fillSelects(){
 function load(data){
   DATA=data;ANAG=data.anag||{};
   D=(data.ordini||[]).map(r=>{const ref=r.ds||r.dp||null;
-    return {...r,ref,late:!!ref&&ref<today,conf:/x/i.test(r.q),s:[r.c,r.k,r.x,r.o,r.no,r.cig].join(' ').toLowerCase()}});
+    return {...r,ref,late:!!ref&&ref<today,conf:/x/i.test(r.q),s:[r.c,r.k,r.x,r.o,r.no,r.cig,r.coc,r.coc&&r.a?r.coc+'/'+r.a:'',r.coc&&r.a?r.coc+' / '+r.a:''].join(' ').toLowerCase()}});
   D.sort((a,b)=>(a.ref||'9999').localeCompare(b.ref||'9999'));
   V=(data.vendite||[]).map((a,i)=>({i,c:a[0],d:a[1],k:a[2],x:a[3],q:a[4],p:a[5],t:a[6],y:a[7],s:(a[0]+' '+a[2]+' '+a[3]).toLowerCase()}));
   V.sort((a,b)=>(b.d||'').localeCompare(a.d||'')||b.i-a.i);
