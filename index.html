@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Gestione Ordini FM · versione 7.9 · 23/12/2026 -->
+<!-- Gestione Ordini FM · versione 8.1 · 28/12/2026 -->
 <html lang="it">
 <head>
 <meta charset="utf-8">
@@ -175,6 +175,25 @@ footer{font-size:13px;color:var(--mute);margin-top:24px}
 .dd span.past{background:transparent;color:var(--mute);font-weight:500;text-decoration:line-through}
 .dd span.nx{background:var(--red);color:#fff}
 .dd em{font-style:normal;color:var(--mute);font-size:14px}
+/* date spedizioni stile foglio Consegne */
+.cgtop{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;background:#1b2a44;color:#fff;border-radius:12px;padding:12px 14px;margin:8px 0 12px}
+.cgtop span{display:block;font-size:12px;color:#b8c4d6}.cgtop b{display:block;font:700 19px/1.2 "Inter Tight",Inter,sans-serif;margin:2px 0}.cgtop i{font-style:normal;font-size:12px;color:#8fd19e}
+.cgx{background:var(--card);border:1px solid #1b2a44;border-radius:12px;overflow:hidden;margin-bottom:12px}
+.cgxt{background:#2c4a73;color:#fff;font:700 16px/1.2 "Inter Tight",Inter,sans-serif;padding:10px 12px}
+.cgx table{width:100%;border-collapse:collapse;table-layout:fixed;font-variant-numeric:tabular-nums}
+.cgx td{border:1px solid light-dark(#c9d2df,#3a4452);height:38px;text-align:center;padding:0}
+.cgx td.m{text-align:left;padding-left:10px;width:34%;font-size:13px}
+.cgx td.y{background:light-dark(#e6ebf2,#26303d);text-align:left;padding-left:10px;font-weight:700;font-size:13px;color:light-dark(#1b2a44,#c9d6ea);height:30px}
+.cgx tr.cur td.m{background:light-dark(#fff2cc,#4a3f1c);font-weight:700}
+.cgx td.p{color:var(--mute);text-decoration:line-through;font-size:14px}
+.cgx td button{width:100%;height:100%;border:0;background:light-dark(#f4f7fb,#1f2630);color:light-dark(#1b2a44,#dbe4f0);font:700 16px "Inter Tight",Inter,sans-serif;cursor:pointer}
+.cgx td button.nx{background:#2e7d32;color:#fff}
+.cgx td button.pick{outline:3px solid var(--red);outline-offset:-3px}
+.cgx td button:focus-visible{outline:3px solid var(--red);outline-offset:-3px}
+.cgx td.shiptd{height:auto;text-align:left;padding:0;background:var(--bg)}
+.cgx .ship{margin:0;border-top:2px solid #1b2a44;border-bottom:2px solid #1b2a44;padding:10px}
+.cgleg{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--mute);margin:0 2px 10px}
+.cgleg i{display:inline-block;width:13px;height:13px;border-radius:3px;vertical-align:-2px;margin-right:4px;border:1px solid light-dark(#c9d2df,#3a4452)}
 /* storico */
 .filters{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,140px);gap:8px;margin-top:8px}
 .sel{width:100%;min-height:44px;font:16px Inter,sans-serif;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
@@ -355,7 +374,7 @@ footer{font-size:13px;color:var(--mute);margin-top:24px}
 
 
     <div class="msg" id="msg" role="status"></div>
-    <div class="ver" id="ver">Versione 7.9 · 23/12/2026 · by Massimo Merigo</div>
+    <div class="ver" id="ver">Versione 8.1 · 28/12/2026 · by Massimo Merigo</div>
   </div>
 </section>
 
@@ -381,7 +400,7 @@ footer{font-size:13px;color:var(--mute);margin-top:24px}
 
 <section id="v-consegne" class="view" hidden>
   <div class="vhead"><button class="back" type="button">‹ Home</button><h2>Date spedizioni</h2></div>
-  <p class="src">Giorni di spedizione concordati, dal foglio Consegne. In rosso la prossima data; i giorni già passati sono barrati.</p>
+  <p class="src">Giorni di spedizione concordati, dal foglio Consegne. Tocca una data per vedere cosa c'è da spedire.</p>
   <div id="cgOut"></div>
 </section>
 
@@ -653,8 +672,6 @@ const rowHtml=(r,showCli,noBtns)=>`<div class="row" tabindex="0">${dayBox(r.ref,
   ${r.conf?'<span class="tbc">TBC</span>':''}</div><div class="det">
   <div class="t3b"><div><span>Quantità</span><b>${num(r.n)} pz</b></div><i>×</i><div><span>Prezzo cad.</span><b>${eur2(r.p)}</b></div><i>=</i><div class="tot"><span>Totale</span><b>${eur2(r.tot)}</b></div></div>
   <div><span>Tipo</span><span>${r.t==='CL'?'<b>Conto lavoro</b>':'Conferma ordine'}</span></div>
-  <div><span>Consegna promessa</span><span>${fd(r.dp)}</span></div>
-  ${r.da||r.dx?`<div><span>Finestra consegna</span><span>${fd(r.da)} → ${fd(r.dx)}</span></div>`:''}
   ${r.conf?'<div><span>Stato</span><span class="cfx">Da confermare</span></div>':''}
   ${r.cig?`<div><span>CIG</span><span>${esc(r.cig)}</span></div>`:''}
   ${r.no?`<div><span>Note</span><span>${esc(r.no)}</span></div>`:''}
@@ -722,36 +739,40 @@ $('out').addEventListener('click',e=>{
 $('out').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('row')){e.preventDefault();e.target.classList.toggle('open')}});
 
 /* ================= CONSEGNE ================= */
-let cgSel={},cgOpen={};
+let cgSel={};
 const cgRows=(name,date)=>{const n=name.toLowerCase().replace(/[^a-z0-9]/g,'');
   return D.filter(r=>{const c=r.c.toLowerCase().replace(/[^a-z0-9]/g,'');return (c.startsWith(n)||n.startsWith(c))&&r.ref&&r.ref<=date})};
+const cgDate=(m,d)=>`${m.y}-${String(m.m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+const cgFmt=ds=>{const d=new Date(ds+'T12:00:00');return `${GIORNI[d.getDay()]} ${d.getDate()} ${MESIL[d.getMonth()].toLowerCase()}`};
+const cgTra=ds=>{const gg=Math.round((new Date(ds+'T12:00:00')-new Date(today+'T12:00:00'))/864e5);return gg===0?'oggi':gg===1?'domani':'tra '+gg+' giorni'};
 function renderCons(){
   const C=DATA.consegne||[];
   if(!C.length){$('cgOut').innerHTML='<div class="empty">Nel file non ho trovato date nel foglio Consegne.</div>';return}
   const m0=today.slice(0,7);
-  $('cgOut').innerHTML=C.map((b,bi)=>{
-    const all=b.mesi.flatMap(m=>m.g.map(d=>`${m.y}-${String(m.m).padStart(2,'0')}-${String(d).padStart(2,'0')}`));
-    const nx=all.filter(d=>d>=today).sort()[0];
-    const sel=cgSel[bi]||null;
-    let nxTxt='<span>Nessuna data futura</span>';
-    if(nx){const d=new Date(nx+'T12:00:00');const gg=Math.round((d-new Date(today+'T12:00:00'))/864e5);
-      nxTxt=`<b>${GIORNI[d.getDay()]} ${d.getDate()} ${MESIL[d.getMonth()].toLowerCase()}</b><span>${gg===0?'oggi':gg===1?'domani':'tra '+gg+' giorni'}</span>`}
-    const rows=b.mesi.filter(m=>`${m.y}-${String(m.m).padStart(2,'0')}`>=m0).map(m=>{
-      const mk=`${m.y}-${String(m.m).padStart(2,'0')}`;
-      const days=m.g.length?m.g.map(d=>{const ds=`${mk}-${String(d).padStart(2,'0')}`;
-        return ds<today?`<span class="past">${d}</span>`:`<button type="button" data-b="${bi}" data-d="${ds}" class="${ds===nx?'nx':''}${ds===sel?' pick':''}" aria-pressed="${ds===sel}">${d}</button>`}).join(''):'<em>nessuna</em>';
-      return `<div class="mrow"><div class="mn">${MESIL[m.m-1]}<small>${m.y}</small></div><div class="dd">${days}</div></div>`}).join('');
-    let ship='';
-    if(sel){const L=cgRows(b.c,sel);const d=new Date(sel+'T12:00:00');const tot=L.reduce((a,r)=>a+r.n,0);
-      ship=`<div class="ship"><h4>Da spedire entro ${GIORNI[d.getDay()]} ${d.getDate()} ${MESIL[d.getMonth()].toLowerCase()}: ${L.length} righe · ${num(tot)} pz</h4>${L.length?L.map(r=>rowHtml(r,true)).join(''):'<div class="src">Nessuna riga d\'ordine con consegna entro questa data.</div>'}</div>`}
-    const op=!!cgOpen[bi];
-    return `<div class="cg"><button class="cgh" type="button" data-o="${bi}" aria-expanded="${op}"><span><b>${esc(b.c)}</b><small>${nx?'Prossima spedizione: '+fd(nx):'Nessuna data futura'}</small></span><span class="arr">${op?'⌃':'⌄'}</span></button>
-      ${op?`<div class="cgb"><div class="next">${nxTxt}</div>${rows||'<div class="src">Nessun mese futuro.</div>'}${sel?'':'<p class="hint">Tocca una data per vedere cosa c\'è da spedire.</p>'}${ship}</div>`:''}</div>`}).join('')}
+  const nxs=C.map(b=>b.mesi.flatMap(m=>m.g.map(d=>cgDate(m,d))).filter(d=>d>=today).sort()[0]||null);
+  let h=`<div class="cgtop">${C.map((b,bi)=>`<div><span>Prossima · ${esc(b.c)}</span>${nxs[bi]?`<b>${cgFmt(nxs[bi])}</b><i>${cgTra(nxs[bi])}</i>`:'<b>–</b><i>nessuna data</i>'}</div>`).join('')}</div>`;
+  h+=C.map((b,bi)=>{
+    const nx=nxs[bi],sel=cgSel[bi]||null;
+    const M=b.mesi.filter(m=>`${m.y}-${String(m.m).padStart(2,'0')}`>=m0);
+    const nc=Math.max(2,...M.map(m=>m.g.length));
+    let rows='',yy=null;
+    for(const m of M){
+      if(m.y!==yy){yy=m.y;rows+=`<tr><td class="y" colspan="${nc+1}">${m.y}</td></tr>`}
+      const mk=`${m.y}-${String(m.m).padStart(2,'0')}`;let cells='';
+      for(let i=0;i<nc;i++){const d=m.g[i];
+        if(d===undefined){cells+='<td></td>';continue}
+        const ds=cgDate(m,d);
+        cells+=ds<today?`<td class="p">${d}</td>`:`<td><button type="button" data-b="${bi}" data-d="${ds}" class="${ds===nx?'nx':''}${ds===sel?' pick':''}" aria-pressed="${ds===sel}" aria-label="${cgFmt(ds)}">${d}</button></td>`}
+      rows+=`<tr${mk===m0?' class="cur"':''}><td class="m">${MESIL[m.m-1].toUpperCase()}</td>${cells}</tr>`;
+      if(sel&&sel.slice(0,7)===mk){const L=cgRows(b.c,sel);const tot=L.reduce((a,r)=>a+r.n,0);
+        rows+=`<tr><td class="shiptd" colspan="${nc+1}"><div class="ship"><h4>Da spedire entro ${cgFmt(sel)}: ${righe(L.length)} · ${num(tot)} pz</h4>${L.length?L.map(r=>rowHtml(r,true)).join(''):'<div class="src">Nessuna riga d\'ordine con consegna entro questa data.</div>'}</div></td></tr>`}}
+    return `<div class="cgx"><div class="cgxt">${esc(b.c)}</div><table>${rows||`<tr><td class="m" colspan="${nc+1}">Nessun mese futuro.</td></tr>`}</table></div>`}).join('');
+  h+='<div class="cgleg"><span><i style="background:light-dark(#fff2cc,#4a3f1c)"></i>mese in corso</span><span><i style="background:#2e7d32;border-color:#2e7d32"></i>prossima consegna</span><span><i style="background:transparent"></i><s>data passata</s></span></div>';
+  $('cgOut').innerHTML=h}
 $('cgOut').addEventListener('click',e=>{
   const dw=e.target.closest('.dwg');if(dw){if(dw.dataset.f)openDwg(dw.dataset.f);return}
   const j=e.target.closest('.jump');if(j){jumpStorico(j.dataset.k,'consegne');return}
-  const h=e.target.closest('.cgh');if(h){const k=h.dataset.o;cgOpen[k]=!cgOpen[k];renderCons();return}
-  const b=e.target.closest('.dd button');
+  const b=e.target.closest('.cgx td button');
   if(b){const bi=b.dataset.b;cgSel[bi]=cgSel[bi]===b.dataset.d?null:b.dataset.d;renderCons();return}
   if(e.target.closest('.det'))return;
   const r=e.target.closest('.row');if(r)r.classList.toggle('open')});
